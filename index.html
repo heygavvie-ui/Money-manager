@@ -627,6 +627,8 @@ function cardEl(a,o){o=o||{};var c=effCard(a),d=el("div","cd"+(FL[a.id]?" flp":"
   var bt=el("div","bt2");bt.appendChild(el("small","",o.balLab||(LIAB[a.group]?"OWED":"BALANCE")));var row=el("div");row.style.cssText="display:flex;justify-content:space-between;align-items:flex-end;gap:6px";row.appendChild(el("div","bal",o.balTxt||money(bal(a),a.cur)));if(c.net&&c.net!=="none")row.appendChild(netEl(c));bt.appendChild(row);
   f.appendChild(top);var cp=c.chipc||(c.chip===false?"none":"silver");if(cp!=="none")f.appendChild(el("div","ic"+(cp==="gold"?" gold":"")));else f.appendChild(el("div"));f.appendChild(bt);
   var qh=bk,sq=null;
+  /* keep the card photo behind the QR when flipped (tinted so the QR and text stay readable) */
+  if(c.img){var tint=o.wide?"rgba(255,255,255,.55)":"rgba(0,0,0,.4)";bk.style.background="linear-gradient("+tint+","+tint+"),url("+c.img+") center/cover"}
   if(o.wide){bk.classList.add("wq");bk.appendChild(el("small","qn",o.title||a.inst||a.name));
     if(c.qr){var im=el("img");im.src=c.qr;im.alt="QR code";bk.appendChild(im)}
     else{sq=el("div","sq");sq.appendChild(el("b","","+"));sq.appendChild(el("small","","Add QR image"));bk.appendChild(sq)}}
@@ -665,7 +667,12 @@ function visAcc(){return S.acc.filter(function(a){return !a.hid})}
 /* images and looks stay in sync between Grid (accounts), Banks and Wallet (institutions) */
 function icKey(n){n=(n||"").trim();if(!n)return n;var l=n.toLowerCase(),ks=Object.keys(S.instCard||{});for(var i=0;i<ks.length;i++)if(ks[i].toLowerCase()===l)return ks[i];return n}
 function has(v){return v!==undefined&&v!==null&&v!==""&&v!==false}
-function instFb(n,ic){var o=Object.assign({},ic||{});instAccs(n).forEach(function(a){var c=a.card||{};if(!has(o.qr)&&has(c.qr))o.qr=c.qr;if(!has(o.logo)&&has(c.logo))o.logo=c.logo});return o}
+function instFb(n,ic){var o=Object.assign({},ic||{}),L=instAccs(n);L.forEach(function(a){var c=a.card||{};if(!has(o.qr)&&has(c.qr))o.qr=c.qr;if(!has(o.logo)&&has(c.logo))o.logo=c.logo});
+  /* the bank or wallet card shows the same photo and look as its account card when it has no look of its own */
+  var DS=["img","c1","c2","pat","font","tx","net","nx"];
+  if(!DS.some(function(k){return has(o[k])})){var lk=function(a){return DS.some(function(k){return has((a.card||{})[k])})},src=L.filter(function(a){return has((a.card||{}).img)})[0]||L.filter(lk)[0];
+    if(src){var sc=src.card;DS.forEach(function(k){if(has(sc[k]))o[k]=sc[k]});if(!has(o.chipc)&&o.chip===undefined&&has(sc.chipc))o.chipc=sc.chipc}}
+  return o}
 function effCard(a){var id=String(a.id||"");if(id.indexOf("inst:")===0||id==="iprev")return a.card||{};
   var own=a.card||{},ic=a.inst&&S.instCard&&S.instCard[icKey(a.inst)];if(!ic)return own;var o=Object.assign({},own);
   if(!has(o.qr)&&has(ic.qr))o.qr=ic.qr;if(!has(o.logo)&&has(ic.logo))o.logo=ic.logo;
